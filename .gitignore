@@ -1,0 +1,25 @@
+node_modules/
+dist/
+
+# Dev test outputs (saved via the dev server's /__dev-save)
+dev/output/
+
+# Copied from node_modules at install time (postinstall)
+public/mediapipe/
+# Models are committed so the deployed static site self-hosts them (no build-time fetch / CDN needed)
+
+# Local test media (keep recorded videos out of the repo)
+*.mp4
+*.mov
+*.webm
+*.avi
+
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Claude Code local settings
+.claude/settings.local.json

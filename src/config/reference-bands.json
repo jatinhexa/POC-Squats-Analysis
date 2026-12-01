@@ -1,0 +1,75 @@
+{
+  "_note": "Provisional POC reference bands and interpretation templates from the client brief. {value}, {direction}, {side} etc. are filled by the report. Tune with the client; do not hard-code in source.",
+  "version": "brief-2026-11",
+  "measurements": {
+    "kneeFlexion": {
+      "type": "band",
+      "min": 134,
+      "max": 150,
+      "unit": "°",
+      "interpretation": {
+        "below": "Below band: the knees bent less than the reference range",
+        "within": "Within band: knee bend was in the reference range",
+        "above": "Above band: the knees bent more than the reference range"
+      }
+    },
+    "trunkThighFlexion": {
+      "type": "band",
+      "min": 129,
+      "max": 146,
+      "unit": "°",
+      "interpretation": {
+        "below": "Below band: the trunk and thigh closed less than the reference range",
+        "within": "Within band",
+        "above": "Above band: the trunk and thigh closed more than the reference range"
+      }
+    },
+    "ankleDorsiflexion": {
+      "type": "band",
+      "min": 39,
+      "max": 46,
+      "unit": "°",
+      "interpretation": {
+        "below": "Below band: the shin moved forward over the foot less than the reference range",
+        "within": "Within band",
+        "above": "Above band: the shin moved forward over the foot more than the reference range"
+      }
+    },
+    "squatDepth": {
+      "type": "passFail",
+      "rule": "Pass if thigh goes below horizontal",
+      "interpretation": {
+        "pass": "Pass: the hips finished lower than the knees",
+        "fail": "Fail: the hips stayed above the knees at the bottom"
+      }
+    },
+    "heelLift": {
+      "type": "passFail",
+      "rule": "Pass if no lift visible",
+      "interpretation": {
+        "pass": "Pass: no heel lift was visible during the rep",
+        "fail": "Fail: the heel came off the floor during the rep"
+      }
+    },
+    "torsoLean": {
+      "type": "readingOnly",
+      "interpretation": { "reading": "Torso leaned {value}° forward from vertical at the bottom of the squat" }
+    },
+    "armDrift": {
+      "type": "readingOnly",
+      "interpretation": { "reading": "Arms moved {value}° forward from the standing start" }
+    },
+    "pelvisShift": {
+      "type": "readingOnly",
+      "interpretation": { "reading": "Pelvis shifted to the {direction} during the rep" }
+    },
+    "kneeTracking": {
+      "type": "readingOnly",
+      "interpretation": { "reading": "{side} knee moved {direction} more than the {otherSide} at the bottom of the squat" }
+    },
+    "wristHeight": {
+      "type": "readingOnly",
+      "interpretation": { "reading": "{side} wrist was higher than the {otherSide} at the bottom of the squat" }
+    }
+  }
+}

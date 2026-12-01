@@ -1,0 +1,4 @@
+clip,view,measurement,timestamp_ms,frame,reviewer_value,unit,notes
+example_side_attempt1,side,kneeFlexion,2340,70,128,deg,
+example_side_attempt1,side,squatDepth,2310,69,8,deg,below horizontal
+example_front_attempt1,front,pelvisShift,2580,77,6,percent,right
