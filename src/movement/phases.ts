@@ -6,12 +6,19 @@ export interface RepThresholds {
   armDrop: number;
   /** Drop at which a rep starts / ends (back near standing) */
   endDrop: number;
+  /**
+   * A rep also ends once the hip has regained this fraction of its depth (e.g. 0.8 = back up 80 % of the way).
+   * Keeps reps apart when the standing level in the image shifts (phone nudged, person moved) and the hip
+   * never returns within endDrop of the first standing height. Omit to use endDrop only.
+   */
+  endRecovered?: number;
 }
 
 /**
  * Finds reps in a hip-drop series (0 = standing, positive = lower).
- * A rep is armed when drop >= armDrop; it starts at the last frame before that with drop <= endDrop,
- * its bottom is the largest drop, and it ends at the first frame after the bottom with drop <= endDrop.
+ * A rep is armed when drop >= armDrop; it starts at the last frame before that with drop <= endDrop (or, when
+ * the standing level has shifted, at the highest hip point since the previous rep), its bottom is the largest
+ * drop, and it ends at the first frame after the bottom with drop <= endDrop or back up endRecovered of the depth.
  */
 export function detectReps(drop: number[], th: RepThresholds): Rep[] {
   const reps: Rep[] = [];
@@ -26,13 +33,17 @@ export function detectReps(drop: number[], th: RepThresholds): Rep[] {
     if (!Number.isFinite(d)) continue;
     if (!inRep) {
       if (d >= th.armDrop) {
-        start = lastEnd + 1;
+        start = -1;
+        let highest = lastEnd + 1;
         for (let j = i - 1; j > lastEnd; j--) {
-          if (Number.isFinite(drop[j]) && drop[j] <= th.endDrop) {
+          if (!Number.isFinite(drop[j])) continue;
+          if (drop[j] <= th.endDrop) {
             start = j;
             break;
           }
+          if (!Number.isFinite(drop[highest]) || drop[j] <= drop[highest]) highest = j;
         }
+        if (start < 0) start = highest;
         inRep = true;
         bottom = i;
         maxD = d;
@@ -42,7 +53,8 @@ export function detectReps(drop: number[], th: RepThresholds): Rep[] {
         maxD = d;
         bottom = i;
       }
-      if (d <= th.endDrop) {
+      const endLevel = th.endRecovered === undefined ? th.endDrop : Math.max(th.endDrop, maxD * (1 - th.endRecovered));
+      if (d <= endLevel) {
         reps.push({ startIdx: start, bottomIdx: bottom, endIdx: i, depth: maxD });
         inRep = false;
         lastEnd = i;

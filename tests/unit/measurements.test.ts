@@ -8,7 +8,7 @@ import type { MeasureContext } from '../../src/measurements/common';
 import {
   ankleDorsiflexion, armDrift, heelLift, kneeFlexion, measureSide, squatDepth, torsoLean, trunkThighFlexion,
 } from '../../src/measurements/side';
-import { shinFootAngle } from '../../src/measurements/side/ankle-dorsiflexion';
+import { footVector, shinFootAngle } from '../../src/measurements/side/ankle-dorsiflexion';
 import { kneeTracking, measureFront, pelvisShift, wristHeight } from '../../src/measurements/front';
 import { evaluateReading } from '../../src/results/evaluate';
 import { combineReport, measureAll } from '../../src/results/combine';
@@ -59,8 +59,9 @@ describe('Module 8: side-view measurements', () => {
     expect(trunkThighFlexion(ctx).value!).toBeCloseTo(expected, 0);
   });
 
-  it('3 ankle dorsiflexion excursion = standing shin-foot angle - smallest', () => {
-    const expected = shinFootAngle(sideStand, 'right') - shinFootAngle(sideBottom, 'right');
+  it('3 ankle dorsiflexion excursion = standing shin-foot angle - smallest (against the standing foot line)', () => {
+    const foot = footVector(sideStand, 'right');
+    const expected = shinFootAngle(sideStand, 'right', foot) - shinFootAngle(sideBottom, 'right', foot);
     expect(expected).toBeGreaterThan(5);
     const r = ankleDorsiflexion(ctx);
     expect(r.value!).toBeCloseTo(expected, 0);
@@ -94,6 +95,19 @@ describe('Module 8: side-view measurements', () => {
     expect(armDrift(ctx).value!).toBeCloseTo(a1 - a0, 0);
   });
 
+  it('6 forward arm drift ignores arms lowered while standing (start/end of the rep)', () => {
+    const c = ctxOf(synthTrack({ view: 'side', segments: squat() }));
+    const expected = armDrift(c).value!;
+    const rep = c.movement.rep!;
+    // Arms hang down on the standing frames at the end of the rep window.
+    for (let i = rep.bottomIdx; i <= rep.endIdx!; i++) {
+      if (c.movement.hipDrop[i] >= 0.15) continue;
+      const l = c.track.frames[i].landmarks!;
+      l[R.wrist] = { ...l[R.wrist], x: l[R.shoulder].x, y: l[R.shoulder].y + 150 };
+    }
+    expect(armDrift(c).value!).toBeCloseTo(expected, 0);
+  });
+
   it('7 heel lift: none in a flat-footed squat', () => {
     const r = heelLift(ctx);
     expect(r.value).toBe(0);
@@ -109,6 +123,18 @@ describe('Module 8: side-view measurements', () => {
     expect(r.frameIdx!).toBeGreaterThanOrEqual(57);
     expect(r.frameIdx!).toBeLessThanOrEqual(62);
     expect(evaluateReading(r).verdict).toBe('fail');
+  });
+
+  it('3 ankle: a heel point sliding up the shoe does not change the excursion', () => {
+    const t = synthTrack({ view: 'side', segments: squat() });
+    shift(t, LM.RIGHT_HEEL, 0, -12, (f) => f >= 45 && f <= 90); // heel point slides up 10% of foot length
+    expect(ankleDorsiflexion(ctxOf(t)).value!).toBeCloseTo(ankleDorsiflexion(ctx).value!, 0);
+  });
+
+  it('7 heel lift: landmark noise below the threshold (12% of foot length, sustained) is ignored', () => {
+    const t = synthTrack({ view: 'side', segments: squat() });
+    shift(t, LM.RIGHT_HEEL, 0, -15, (f) => f >= 60 && f <= 75); // 15 px on a 120 px foot = 12.5%
+    expect(heelLift(ctxOf(t)).display).toBe('No lift visible');
   });
 
   it('7 heel lift: a 1-frame blip is ignored', () => {

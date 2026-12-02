@@ -102,7 +102,7 @@ it when measurement logic changes. The report screen also has a "Rebuild report"
 ## Tuning notes (to revisit with real clips in Module 14)
 - `FRAMING_CONFIG.sideMaxWidthRatio / frontMinWidthRatio`: view classification.
 - `FRAMING_CONFIG.minBodyHeight / maxBodyHeight`: distance window.
-- `MOVEMENT_CONFIG.repArmDrop / repEndDrop / standing*`: rep and baseline detection.
+- `MOVEMENT_CONFIG.repArmDrop / repEndDrop / repEndRecovered / standing*`: rep and baseline detection.
 - `MOVEMENT_CONFIG.smoothingWindow`: compare raw vs smoothed against Kinovea.
 - `MOVEMENT_CONFIG.analysisModel`: try `heavy` on a laptop.
 - `MEASUREMENT_PARAMS.heelLiftThreshold / heelLiftMinMs`: heel-lift sensitivity.

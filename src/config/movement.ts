@@ -9,6 +9,11 @@ export const MOVEMENT_CONFIG = {
   repArmDrop: 0.15,
   /** Rep start/end level (hip back within this fraction of leg length of standing) */
   repEndDrop: 0.05,
+  /**
+   * A rep also ends once the hip is back up this fraction of the rep's depth. Handles a standing level that
+   * shifts in the image (phone nudged, person moved): without it, several squats merge into one unfinished rep.
+   */
+  repEndRecovered: 0.8,
   /** Minimum standing run for the baseline (ms) */
   baselineMinMs: 500,
   /** Clips without a still start: shortest standing pause between two reps usable as the baseline (ms) */

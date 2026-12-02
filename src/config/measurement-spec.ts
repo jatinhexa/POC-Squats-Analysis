@@ -55,10 +55,21 @@ export const MEASUREMENTS: MeasurementDef[] = [
 
 /** Numbers used by the measurements (Module 8/9). Tuned in Module 14. */
 export const MEASUREMENT_PARAMS = {
-  /** Heel lift: rise as a fraction of baseline foot length */
-  heelLiftThreshold: 0.06,
+  /**
+   * Heel lift: rise as a fraction of baseline foot length. MediaPipe's heel point slides up the back of a shoe as
+   * the ankle bends; on a flat-footed squat (real clip, Dec 2026) that noise reached 12–17 % of foot length, so the
+   * threshold sits above it (~5 cm on a 25 cm foot). Only clear lifts are detected.
+   */
+  heelLiftThreshold: 0.20,
   /** Heel lift must last at least this long */
-  heelLiftMinMs: 100,
+  heelLiftMinMs: 200,
+  /** Heel lift reference: median heel height over this many frames up to the rep's descent start (cancels camera drift) */
+  heelLiftRefFrames: 5,
+  /**
+   * Forward arm drift only looks at frames where the hip is at least this far down (fraction of leg length),
+   * i.e. while squatting. Lowering the arms before or after the rep must not count as drift.
+   */
+  armDriftMinHipDrop: 0.15,
   /** A landmark below this visibility makes a reading low confidence */
   lowConfidenceVisibility: 0.5,
 };

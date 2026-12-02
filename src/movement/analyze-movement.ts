@@ -36,7 +36,7 @@ export function analyzeMovement(track: PoseTrack, opts: AnalyzeMovementOptions =
 
   const leg = legLength(frames, cfg.legLengthPercentile);
   const hipY = hipYSeries(track);
-  const th = { armDrop: cfg.repArmDrop, endDrop: cfg.repEndDrop };
+  const th = { armDrop: cfg.repArmDrop, endDrop: cfg.repEndDrop, endRecovered: cfg.repEndRecovered };
 
   // Pass 1: reference = highest hip position (standing tall), to locate the first rep.
   const topY = percentile(hipY.filter(Number.isFinite), 5);

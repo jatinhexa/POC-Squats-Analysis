@@ -1,5 +1,5 @@
 {
-  "_note": "Provisional POC reference bands and interpretation templates from the client brief. {value}, {direction}, {side} etc. are filled by the report. Tune with the client; do not hard-code in source.",
+  "_note": "Provisional POC reference bands and interpretation templates from the client brief (trunk-thigh max widened 146 -> 150 for 2D tolerance, Dec 2026). {value}, {direction}, {side} etc. are filled by the report. Tune with the client; do not hard-code in source.",
   "version": "brief-2026-11",
   "measurements": {
     "kneeFlexion": {
@@ -16,7 +16,7 @@
     "trunkThighFlexion": {
       "type": "band",
       "min": 129,
-      "max": 146,
+      "max": 150,
       "unit": "°",
       "interpretation": {
         "below": "Below band: the trunk and thigh closed less than the reference range",

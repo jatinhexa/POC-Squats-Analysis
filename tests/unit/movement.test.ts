@@ -22,6 +22,20 @@ describe('rep detection (hysteresis)', () => {
     const reps = detectReps([0, 0.2, 0.5], { armDrop: 0.15, endDrop: 0.05 });
     expect(reps[0].endIdx).toBeNull();
   });
+  it('keeps reps apart when the standing level shifts after the first rep', () => {
+    // After rep 1 the person stands fully, but 12% lower in the image (phone nudged / person moved).
+    const drop = [0, 0, 0.3, 0.7, 0.3, 0.12, 0.12, 0.4, 0.7, 0.3, 0.12, 0.12];
+    expect(detectReps(drop, { armDrop: 0.15, endDrop: 0.05 })).toHaveLength(1); // old rule: one merged rep
+    const reps = detectReps(drop, { armDrop: 0.15, endDrop: 0.05, endRecovered: 0.8 });
+    expect(reps).toHaveLength(2);
+    expect(reps[0]).toMatchObject({ startIdx: 1, bottomIdx: 3, endIdx: 5 });
+    expect(reps[1]).toMatchObject({ startIdx: 6, bottomIdx: 8, endIdx: 10 });
+  });
+  it('a half-way rise does not end the rep', () => {
+    const reps = detectReps([0, 0.3, 0.7, 0.4, 0.7, 0.3, 0.02], { armDrop: 0.15, endDrop: 0.05, endRecovered: 0.8 });
+    expect(reps).toHaveLength(1);
+    expect(reps[0].endIdx).toBe(6);
+  });
   it('labels phases', () => {
     const p = labelPhases(6, { startIdx: 1, bottomIdx: 3, endIdx: 5, depth: 0.5 });
     expect(p).toEqual(['standing-start', 'standing-start', 'descent', 'descent', 'ascent', 'standing-end']);

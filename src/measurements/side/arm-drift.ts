@@ -1,6 +1,9 @@
 // 6. Forward arm drift: shoulder→wrist line against vertical; greatest forward change from standing.
+// Only frames while squatting (hip down at least armDriftMinHipDrop) count, so lowering the arms before or
+// after the rep is never reported as drift.
 import { angleFromVertical, dist, towardFacing } from '../../geometry/angles';
 import { SIDE_LM } from '../../pose/landmark-ids';
+import { MEASUREMENT_PARAMS } from '../../config/measurement-spec';
 import type { Landmark } from '../../types/pose';
 import type { Reading } from '../../types/measurement';
 import { argMax, baselineLandmarks, notMeasured, reading, repRange, round, type MeasureContext } from '../common';
@@ -10,11 +13,13 @@ export function armAngle(l: Landmark[], side: 'left' | 'right', facing: 'left' |
   return towardFacing(angleFromVertical(l[s.shoulder], l[s.wrist]), facing);
 }
 
-export function armDrift(ctx: MeasureContext): Reading {
+export function armDrift(ctx: MeasureContext, p = MEASUREMENT_PARAMS): Reading {
   const side = ctx.movement.side ?? 'right';
   const facing = ctx.movement.facing ?? 'right';
   const s = SIDE_LM[side];
-  const frames = repRange(ctx);
+  const rep = repRange(ctx);
+  const squatting = rep.filter((i) => ctx.movement.hipDrop[i] >= p.armDriftMinHipDrop);
+  const frames = squatting.length ? squatting : rep;
   const base = baselineLandmarks(ctx);
   if (!frames.length || !base) return notMeasured('armDrift', 'No squat found in the side view');
   const standing = armAngle(base.l, side, facing);

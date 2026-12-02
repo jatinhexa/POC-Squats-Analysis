@@ -108,7 +108,7 @@ Sources: `Overhead Squat POC Brief.pdf` (requirements, the 10 measurements, refe
    | foot_index (31/32) | Toe tip | 5th metatarsal head or toe tip | **Must agree**, because it changes the foot axis and therefore ankle dorsiflexion |
    | wrist (15/16) | Wrist | Wrist / ulnar styloid | Fine for arm line and wrist height |
 
-2. **`src/config/reference-bands.json`**: the 3 bands (knee flexion 134–150°, trunk–thigh 129–146°, ankle DF excursion 39–46°), the 2 pass/fail rules (depth below horizontal, no visible heel lift), "reading only" for the other 5, and the interpretation sentence templates from the brief, e.g. `"Torso leaned {value}° forward from vertical at the bottom of the squat"`.
+2. **`src/config/reference-bands.json`**: the 3 bands (knee flexion 134–150°, trunk–thigh 129–150° (brief 129–146°, widened Dec 2026), ankle DF excursion 39–46°), the 2 pass/fail rules (depth below horizontal, no visible heel lift), "reading only" for the other 5, and the interpretation sentence templates from the brief, e.g. `"Torso leaned {value}° forward from vertical at the bottom of the squat"`.
 3. **`docs/kinovea-protocol.md`**: a short guide for the reviewer covering which frames to open (we give timestamp + frame image), which Kinovea tool to use per measurement (angle tool, line + vertical/horizontal), where to click, and how to fill in the results.
 4. **`validation/kinovea/template.csv`**: columns `clip, view, measurement, timestamp_ms, frame, reviewer_value, unit, notes`. Module 13 compares it against the app's CSV later.
 5. **Accuracy notes per measurement** (feeds the client answer "which are unreliable from 2D"), with the physical reason behind each:

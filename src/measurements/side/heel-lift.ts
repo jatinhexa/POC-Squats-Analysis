@@ -1,5 +1,7 @@
-// 7. Visible heel lift: heel rise above its standing height, as a fraction of standing foot length.
-// A lift counts when it is above the threshold for a minimum time (jitter rejection). Reports the first frame.
+// 7. Visible heel lift: heel rise above its height at the start of the rep (still standing, just before the
+// descent), as a fraction of standing foot length. Using the rep's own start rather than the clip baseline cancels
+// slow camera drift. A lift counts when it is above the threshold for a minimum time (jitter rejection).
+// Reports the first frame.
 import { dist } from '../../geometry/angles';
 import { SIDE_LM } from '../../pose/landmark-ids';
 import { MEASUREMENT_PARAMS } from '../../config/measurement-spec';
@@ -12,7 +14,12 @@ export function heelLift(ctx: MeasureContext, p = MEASUREMENT_PARAMS): Reading {
   const base = baselineLandmarks(ctx);
   if (!frames.length || !base) return notMeasured('heelLift', 'No squat found in the side view');
   const footLen = dist(base.l[s.heel], base.l[s.toe]);
-  const heelY = base.l[s.heel].y;
+  const startPos = frames.indexOf(ctx.movement.rep!.startIdx);
+  const refYs = frames
+    .slice(Math.max(0, startPos - p.heelLiftRefFrames + 1), Math.max(1, startPos + 1))
+    .map((i) => ctx.track.frames[i].landmarks![s.heel].y)
+    .sort((a, b) => a - b);
+  const heelY = refYs[Math.floor(refYs.length / 2)];
   const rise = (i: number) => (heelY - ctx.track.frames[i].landmarks![s.heel].y) / footLen;
 
   // First run of frames above the threshold lasting at least minMs.
